@@ -349,7 +349,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (mu::ui::window::IsPress(VK_HOME) && !g_pChatInputBox->HaveFocus())
+    else if (mu::ui::window::IsPress(VK_F6) && !g_pChatInputBox->HaveFocus())
     {
         MUHelper::g_MuHelper.Toggle();
         PlayBuffer(SOUND_CLICK01);

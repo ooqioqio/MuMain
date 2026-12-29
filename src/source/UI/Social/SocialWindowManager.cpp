@@ -298,7 +298,7 @@ void CUIWindowMgr::DoAction()
         }
     }
 
-    if (PressKey(VK_F6))
+    if (PressKey(VK_HOME))
     {
         if ((m_bCurrentHideWindowState == FALSE || m_HideWindowList.empty() == FALSE))
         {

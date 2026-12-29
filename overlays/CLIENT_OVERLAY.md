@@ -48,6 +48,16 @@ Command Window→命令窗口、Command (D)→互动菜单（D）、Buy→购买
 
 ## 快捷键调整：奇迹助手 Home → F6（2026-12-29）
 
+**源码已同步修正**（上游源码保持原样时用 `patch_helper_f6.py` 打二进制）：
+
+| 文件 | 修改 |
+|---|---|
+| `src/source/UI/HUD/HotKey.cpp:352` | `IsPress(VK_HOME)` → `IsPress(VK_F6)`（F6 开关奇迹助手） |
+| `src/source/UI/Social/SocialWindowManager.cpp:301` | `PressKey(VK_F6)` → `PressKey(VK_HOME)`（关闭全部窗口挪到 Home，避免一键双触发） |
+| `src/Localization/Game.zh-CN.resx` | 补 `Home - Toggle MU Helper` = `F6 - 开关奇迹助手`（键名保持英文不变，其它语言 resx 仍为 Home 文案） |
+
+注意：从本 fork 源码重新编译后，`Main.exe` 已自带 F6，**不要再跑 `patch_helper_f6.py`**（脚本会因字节不符校验失败，不会误改）；该脚本只用于未改源码的官方 exe。
+
 `patch_helper_f6.py`：源码里没有可配置的按键表，两处都是硬编码，因此直接改 `Main.exe` 的 3 处字节（大小不变、PE 头不动）：
 
 | 位置 | 原指令 | 改后 | 对应源码 |

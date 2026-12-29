@@ -1110,6 +1110,9 @@
   <data name="You must be at least level 6 to use the 'My Friend' function." xml:space="preserve">
     <value>使用好友功能需要达到 6 级。</value>
   </data>
+  <data name="Home - Toggle MU Helper" xml:space="preserve">
+    <value>F6 - 开关奇迹助手</value>
+  </data>
   <data name="Official MU Helper Setting" xml:space="preserve">
     <value>设置奇迹助手</value>
   </data>
