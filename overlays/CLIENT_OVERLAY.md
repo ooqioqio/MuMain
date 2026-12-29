@@ -46,6 +46,18 @@ Command Window→命令窗口、Command (D)→互动菜单（D）、Buy→购买
 
 长期正道：fork 本仓库后补全 `src/Localization/Game.zh-CN.resx`（可对照 `Game.zh-TW.resx` 的 3019 条），用 `-DMU_LOCALIZATION_OVERLAY_DIR` 重新编译，避免二进制补丁在升级时丢失。
 
+## 快捷键调整：奇迹助手 Home → F6（2026-12-29）
+
+`patch_helper_f6.py`：源码里没有可配置的按键表，两处都是硬编码，因此直接改 `Main.exe` 的 3 处字节（大小不变、PE 头不动）：
+
+| 位置 | 原指令 | 改后 | 对应源码 |
+|---|---|---|---|
+| RVA `0x42cc4a`（文件 `0x42c04a`） | `B9 24 00 00 00` `mov ecx, 24h` | `mov ecx, 75h` | `HotKey.cpp:352` `IsPress(VK_HOME)` → `IsPress(VK_F6)`，`MUHelper::g_MuHelper.Toggle()` |
+| RVA `0x1d9632`（文件 `0x1d8a32`） | `B9 75 00 00 00` `mov ecx, 75h` | `mov ecx, 24h` | `SocialWindowManager.cpp:301` `PressKey(VK_F6)` → `PressKey(VK_HOME)`（原「关闭全部窗口」挪到 Home，避免一键双触发） |
+| 文件 `0x19c2e30` | `Home - 切换 MU Helper` | `F6 - 开关奇迹助手` | 提示文案，UTF-16LE 原地覆盖、短补 NUL |
+
+依据：`IsPress` = `CNewKeyInput::IsPress`（`0x550af0`，按键表与 `PressKey` 的 `KeyState[256]` 相互独立），`PressKey` = `0x9fa6e0`（`IsKeyDown` + 边沿检测）。全文件只有 1 处 `mov ecx, 24h` 紧邻 `mov ecx, 42h/5ah`（'B'/'Z' 同函数分支），可唯一定位；`F6` 的 6 个立即数引用中只有 1 个是按键（其余是 `PlayBuffer` 音效 id `0x75`）。`DefaultCamera.cpp` 里的 `VK_HOME` 只在 `ENABLE_EDIT2` 编辑器模式生效，游戏内不受影响。用法：`python patch_helper_f6.py [--apply]`，写前备份 `Main.exe.before_helper_f6_*.bak`，重复运行自动识别已打补丁。
+
 ## 许可提醒
 
 MuMain 源自泄露的 S5.2 商业客户端源码且无 LICENSE，`Data/` 为 Webzen 版权素材；本 fork 仅供私人自建服使用，请勿公开分发二进制或商业使用。
