@@ -25,7 +25,11 @@ Command Window→命令窗口、Command (D)→互动菜单（D）、Buy→购买
 
 `patch_mix_ui.py` 记录了 2026-12-29 对合成/恢复/强化类 NPC 界面的 **137 条**简体汉化（精确 UTF-16LE 唯一匹配、中文更短补 NUL、格式符 `%ls/%d/%%/%I64d` 一致、文件大小不变）。覆盖艾达（Aida）恢复与精炼之塔、玛雅哥布林混沌合成、宝石合成/拆解、种子球组装、埃尔特/五芒星、幸运物品、强化属性与 Zen 成功率提示；例如 `Restore`→恢复、`Item inappropriate for %ls`→该物品不可用于 %ls、`Required zen: %ls(%ls)`→所需Zen：%ls(%ls)、`Assembly prediction: %ls`→合成预测：%ls、`Restoration is deleting the`→恢复将删除。
 
-用法：`python patch_mix_ui.py [path/to/Main.exe]`（不带参数则取脚本同目录 `Main.exe`），运行前自动备份为 `*.before_zhcn_mix_*.bak`；重复运行会自动识别已打补丁并跳过。客户端目录另附 `一键汉化合成界面.bat`（占用检测 + 调用本脚本）。另：`config.ini` 的 `[UI] Font=Noto Sans SC` 修复了旧 GDI 文本管线（商店/技能栏/顶部公告）中文方框问题，须重开客户端生效。
+用法：`python patch_mix_ui.py [path/to/Main.exe]`（不带参数则取脚本同目录 `Main.exe`），运行前自动备份为 `*.before_zhcn_mix_*.bak`；重复运行会自动识别已打补丁并跳过。客户端目录另附 `一键汉化合成界面.bat`（占用检测 + 调用本脚本）。
+
+`patch_full_zhcn.py` 是 2026-12-29 的**全量简体汉化**（2485 条），取代上述 137 条合成界面补丁：以 `Game.en.resx` 3225 条为全集，排除 408 条 `Game.zh-CN.resx` 已有项、195 条 exe 未唯一匹配、64 条 `Game.zh-TW.resx` 无翻译、54 条无汉字及 15 条技术标识/URL/占位符；其余由 Windows `LCMapStringW` 繁转简 + MU 国服术语校正（Zen→金币、Guild→战盟、Lorencia→勇者大陆、Noria→仙踪林、Atlans→亚特兰蒂斯、Dark Wizard→魔法师、檔案→文件、程式→程序、駭客→黑客等）+ 137 条人工精校构成。与 `patch_mix_ui.py` 同样的原地 UTF-16LE 覆盖规则，格式符 `%ls/%d/%lu/%llu/%I64d/%%` 与英文侧严格一致，文件大小不变。
+
+用法：`python patch_full_zhcn.py [path/to/Main.exe]`；客户端目录另附 `一键全面汉化.bat`（先恢复原始基线备份再打全量补丁）。另：`config.ini` 的 `[UI] Font=Noto Sans SC` 修复了旧 GDI 文本管线（商店/技能栏/顶部公告）中文方框问题，须重开客户端生效。
 
 ## 整合包相对上游 release 的额外文件（不进公开仓库）
 
