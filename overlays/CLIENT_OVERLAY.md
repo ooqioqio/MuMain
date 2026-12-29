@@ -31,6 +31,12 @@ Command Window→命令窗口、Command (D)→互动菜单（D）、Buy→购买
 
 用法：`python patch_full_zhcn.py [path/to/Main.exe]`；客户端目录另附 `一键全面汉化.bat`（先恢复原始基线备份再打全量补丁）。另：`config.ini` 的 `[UI] Font=Noto Sans SC` 修复了旧 GDI 文本管线（商店/技能栏/顶部公告）中文方框问题，须重开客户端生效。
 
+## 数据文件补丁（2026-12-29 第二批）
+
+`patch_skill_names_utf8.py`：修复底部技能栏/技能列表中文显示为方框。根因不是字体而是编码——`Data/Local/Chs/skill_chs.bmd`（650 条 × 88 字节 + 4 字节校验，每条记录独立 BuxConvert 轮转 XOR 密钥 `0xFC,0xCF,0xAB`，校验 `GenerateCheckSum2(buf, 0x5A18)`）里技能名是 GBK，而 v1.51.0 的 `CopySkillAttributeFromSource` 用 `CMultiLanguage::ConvertFromUtf8`（`CP_UTF8`）解码，GBK 字节不是合法 UTF-8 就退化成替换符 → 方框。补丁逐条把 `Name`（`char[32]`，偏移 0）由 GBK 转 UTF-8 并重算校验和：399 条变更、0 条跳过、最长 30 字节（`最小魔法攻击力/诅咒力提高`→`最小魔攻/诅咒力提高` 等 2 条超 31 字节的做了缩短），文件大小仍为 57,204 字节。用法：`python patch_skill_names_utf8.py [--apply]`（`MU_GAME_DIR` 可覆盖游戏目录，默认 `D:/Game/MuMain-v1.51.0-OpenMU-中文整合版`），写前备份 `*.before_gbk2utf8_*.bak`，已 UTF-8 的条目自动跳过（幂等）。
+
+`patch_shop_zh.py` + `shop_zh_data.py`：X 商城（`Data/InGameShopScript/512.2012.084` 与 `512.2012.076` 两套）全量简体汉化。客户端 `CShopList` 按 BOM 判编码（无 BOM→ANSI/CP_ACP，UTF-8 BOM→CP_UTF8），故写回统一为 **UTF-8 with BOM**、保留 LF 与原末尾无换行，字段分隔 `@` 与行数/字段数不变。覆盖：`IBSCategory.txt` 13 个分类名；`IBSPackage.txt` 212 行包名（203 个唯一）、130 条包描述、字段 14/15 货币单位；`IBSProduct.txt` 2720 行产品名（717 个唯一）、字段 4 单位（EA→个、Sec.→秒、Day(s)→天、WReward→哥布林点数、`&nbsp;`→空）。产品名走词典（205 基础商品 + 70 装备 + 42 精确 + 130 描述）叠加后缀/时间规则（`_Red/_BLUE/_CARD/_Platinum/_Event*/_Nov_Event/_Stamp Event/_Time Attack/_P/_Bonus`、`- Nth day`、`(N days)`、`_Nday`、`(N wcoin p)` 等）与结构规则（`[..]`/`[[..]]` 方括号、`+11` 前缀、`B-/D-/G-` 前缀、`Chaos Card GOLD_n`、`1st/2nd Lucky .. Ticket`、`Ex 700 UBT`）。字段 2 `PropertyName` 客户端仅解析不显示且原值为韩文残留，保持原样。空跑（不带 `--apply`）输出未译清单 `_shop_left.txt`，当前 0 条；写前备份 `*.before_zh_*.bak`，对已含中文的条目幂等跳过。
+
 ## 整合包相对上游 release 的额外文件（不进公开仓库）
 
 - `Data/Local/Chs/`、`fonts/`：中文化资源与字体（Webzen 版权美术资源，不上传）
